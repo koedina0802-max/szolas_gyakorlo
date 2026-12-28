@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Szólások és Közmondások – Felvételi Gyakorló</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            base: '#F7F6F2',
+            surface: '#FFFFFF',
+            borderSubtle: '#E5E2DC',
+            ink: '#2D3142',
+            inkMuted: '#646A7C',
+            accent: '#4A7C59',
+            accentHover: '#3E684B',
+            accentSoft: '#EBF2ED',
+            success: '#3F7D58',
+            successBg: '#EAF4EE',
+            successBorder: '#B7D9C4',
+            danger: '#B85C4F',
+            dangerBg: '#F9ECEA',
+            dangerBorder: '#E5C1BC',
+            warnSoft: '#F5F0E6',
+            warnText: '#7D633A',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Alap fókuszbarát stílusok */
+    body {
+      background-color: #F7F6F2;
+      color: #2D3142;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    /* Kártya megfordítás finom átmenettel (tanulókártyához) */
+    .flashcard-perspective {
+      perspective: 1000px;
+    }
+    .flashcard-inner {
+      position: relative;
+      width: 100%;
+      min-height: 290px;
+      transition: transform 0.35s ease;
+      transform-style: preserve-3d;
+    }
+    .flashcard-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flashcard-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    .flashcard-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Diszkrét toast értesítés */
+    #toast-container {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .toast-hidden {
+      opacity: 0;
+      transform: translate(-50%, -16px);
+      pointer-events: none;
+    }
+    .toast-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+    }
+
+    /* Gomb érintési visszajelzés */
+    .tap-btn {
+      min-height: 48px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .tap-btn:active {
+      transform: scale(0.99);
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Diszkrét Toast értesítés új jelvényhez / üzenetekhez -->
+  <div id="toast-container" class="fixed top-4 left-1/2 z-50 w-[92%] max-w-md toast-hidden">
+    <div id="toast-box" class="bg-ink text-white px-4 py-3 rounded-2xl shadow-lg flex items-center gap-3 border border-white/10">
+      <div id="toast-icon" class="w-8 h-8 rounded-full bg-accent flex items-center justify-center shrink-0 text-white font-semibold">✓</div>
+      <div class="text-sm leading-snug">
+        <div id="toast-title" class="font-semibold">Új jelvény!</div>
+        <div id="toast-msg" class="text-white/85 text-xs">Sikeresen teljesítetted.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Felső letisztult fejléc -->
+  <header class="bg-surface/90 backdrop-blur-sm border-b border-borderSubtle sticky top-0 z-30">
+    <div class="max-w-lg mx-auto px-4 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-accentSoft text-accent flex items-center justify-center">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+        </div>
+        <h1 class="text-base font-semibold tracking-tight text-ink">Szólásgyakorló</h1>
+      </div>
+      <div id="header-badge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-base text-inkMuted border border-borderSubtle">
+        8. osztály · Felvételi
+      </div>
+    </div>
+  </header>
+
+  <!-- Fő tartalmi terület -->
+  <main class="flex-1 w-full max-w-lg mx-auto px-4 pt-5 pb-24">
+
+    <!-- 1. NÉZET: FŐOLDAL (Gyakorlás beállításai és indítása) -->
+    <section id="view-home" class="space-y-5">
+      <!-- Rövid üdvözlés és összegző -->
+      <div class="bg-surface border border-borderSubtle rounded-2xl p-5">
+        <h2 class="text-xl font-semibold text-ink mb-1">Nyugodt gyakorlás</h2>
+        <p class="text-sm text-inkMuted leading-relaxed">
+          Nincs időmérő és nincs kapkodás. Válassz egy szintet, és haladj a saját tempódban a 75 felvételi szólás és közmondás között.
+        </p>
+        <div class="grid grid-cols-3 gap-2.5 mt-4 pt-4 border-t border-borderSubtle text-center">
+          <div>
+            <div id="home-stat-answered" class="text-lg font-semibold text-ink">0</div>
+            <div class="text-[11px] text-inkMuted">Válasz</div>
+          </div>
+          <div>
+            <div id="home-stat-accuracy" class="text-lg font-semibold text-accent">0%</div>
+            <div class="text-[11px] text-inkMuted">Pontosság</div>
+          </div>
+          <div>
+            <div id="home-stat-mistakes" class="text-lg font-semibold text-danger">0</div>
+            <div class="text-[11px] text-inkMuted">Javítandó</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nehézségi szint választó -->
+      <div class="bg-surface border border-borderSubtle rounded-2xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-semibold text-ink">Nehézségi szint</h3>
+          <span id="level-count-label" class="text-xs text-inkMuted">75 tétel</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5" id="level-selector">
+          <button type="button" data-level="konnyu" class="level-btn tap-btn rounded-xl border px-3 py-3 text-left text-sm font-medium bg-base border-borderSubtle text-ink">
+            <div>Könnyű</div>
+            <div class="text-xs font-normal text-inkMuted mt-0.5">25 alap szólás</div>
+          </button>
+          <button type="button" data-level="kozepes" class="level-btn tap-btn rounded-xl border px-3 py-3 text-left text-sm font-medium bg-base border-borderSubtle text-ink">
+            <div>Közepes</div>
+            <div class="text-xs font-normal text-inkMuted mt-0.5">25 felvételi szint</div>
+          </button>
+          <button type="button" data-level="nehez" class="level-btn tap-btn rounded-xl border px-3 py-3 text-left text-sm font-medium bg-base border-borderSubtle text-ink">
+            <div>Nehéz</div>
+            <div class="text-xs font-normal text-inkMuted mt-0.5">25 ritkább darab</div>
+          </button>
+          <button type="button" data-level="vegyes" class="level-btn tap-btn rounded-xl border px-3 py-3 text-left text-sm font-medium bg-accentSoft border-accent text-accent">
+            <div>Vegyes (mind)</div>
+            <div class="text-xs font-normal text-accent/80 mt-0.5">Teljes adatbázis</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Indító gombok -->
+      <div class="space-y-2.5">
+        <button id="btn-start-quiz" type="button" class="tap-btn w-full bg-accent hover:bg-accentHover text-white font-semibold rounded-2xl py-3.5 px-5 flex items-center justify-center gap-2 border border-transparent">
+          <span>Vegyes kvíz indítása (10 feladat)</span>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"></path>
+            <path d="m12 5 7 7-7 7"></path>
+          </svg>
+        </button>
+
+        <button id="btn-start-mistakes" type="button" class="tap-btn w-full bg-surface border border-dangerBorder text-danger font-medium rounded-2xl py-3 px-5 flex items-center justify-between disabled:opacity-50 disabled:border-borderSubtle disabled:text-inkMuted" disabled>
+          <span>Elrontottak gyakorlása</span>
+          <span id="home-mistake-pill" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-dangerBg text-danger">0 db</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. NÉZET: KVÍZ (Vegyes feladattípusok) -->
+    <section id="view-quiz" class="hidden space-y-4">
+      <!-- Felső sáv: bezárás, haladás csík -->
+      <div class="flex items-center gap-3">
+        <button id="btn-quit-quiz" type="button" class="w-10 h-10 rounded-xl bg-surface border border-borderSubtle flex items-center justify-center text-inkMuted hover:text-ink shrink-0" aria-label="Vissza a főoldalra">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+        <div class="flex-1">
+          <div class="flex justify-between text-xs text-inkMuted mb-1.5 font-medium">
+            <span id="quiz-progress-text">1 / 10</span>
+            <span id="quiz-mode-label">Vegyes kör</span>
+          </div>
+          <div class="w-full h-2 bg-borderSubtle/70 rounded-full overflow-hidden">
+            <div id="quiz-progress-bar" class="h-full bg-accent rounded-full transition-all duration-300" style="width: 10%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kérdés kártya -->
+      <div id="quiz-card" class="bg-surface border border-borderSubtle rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <span id="quiz-type-badge" class="text-xs font-medium px-2.5 py-1 rounded-lg bg-base text-inkMuted border border-borderSubtle">
+            Jelentés
+          </span>
+          <span id="quiz-level-badge" class="text-xs font-medium text-inkMuted">
+            Könnyű
+          </span>
+        </div>
+
+        <div id="quiz-prompt-area" class="space-y-2 py-1">
+          <p id="quiz-instruction" class="text-xs uppercase tracking-wider font-semibold text-accent">
+            Mit jelent ez a szólás?
+          </p>
+          <h2 id="quiz-question-text" class="text-xl font-semibold text-ink leading-snug">
+            —
+          </h2>
+        </div>
+
+        <!-- Válasz opciók (feleletválasztós / fordított / cloze) -->
+        <div id="quiz-options" class="space-y-2.5"></div>
+
+        <!-- Párosító feladat felülete -->
+        <div id="quiz-matching-area" class="hidden space-y-3">
+          <p class="text-xs text-inkMuted">Koppints először egy szólásra (bal oldal), majd a jelentésére (jobb oldal).</p>
+          <div class="grid grid-cols-1 gap-2" id="matching-items-col"></div>
+          <div class="border-t border-borderSubtle my-2 pt-2">
+            <div class="text-[11px] font-semibold text-inkMuted uppercase tracking-wide mb-2">Jelentések</div>
+            <div class="grid grid-cols-1 gap-2" id="matching-meanings-col"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visszajelzés doboz (válasz után jelenik meg) -->
+      <div id="quiz-feedback" class="hidden rounded-2xl border p-4 space-y-2">
+        <div class="flex items-center gap-2 font-semibold text-sm" id="feedback-header">
+          <span id="feedback-title">Helyes válasz!</span>
+        </div>
+        <div class="text-sm text-ink leading-relaxed">
+          <span class="font-medium">Jelentése:</span> <span id="feedback-meaning"></span>
+        </div>
+        <div class="text-xs text-inkMuted italic leading-relaxed bg-white/60 p-2.5 rounded-xl border border-black/5">
+          „<span id="feedback-example"></span>”
+        </div>
+        <button id="btn-next-question" type="button" class="tap-btn w-full mt-2 bg-accent hover:bg-accentHover text-white font-semibold rounded-xl py-3 px-4">
+          Következő
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. NÉZET: KVÍZ ÖSSZEGZÉS -->
+    <section id="view-summary" class="hidden space-y-5">
+      <div class="bg-surface border border-borderSubtle rounded-2xl p-6 text-center space-y-4">
+        <div id="summary-icon" class="w-14 h-14 mx-auto rounded-2xl bg-accentSoft text-accent flex items-center justify-center text-2xl font-bold">
+          ✓
+        </div>
+        <div>
+          <h2 class="text-xl font-semibold text-ink">Kör befejezve!</h2>
+          <p id="summary-subtitle" class="text-sm text-inkMuted mt-1">Szép munka, haladj nyugodtan tovább.</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 pt-2">
+          <div class="bg-base rounded-xl p-3 border border-borderSubtle">
+            <div id="summary-score" class="text-2xl font-semibold text-ink">8 / 10</div>
+            <div class="text-xs text-inkMuted mt-0.5">Helyes válasz</div>
+          </div>
+          <div class="bg-base rounded-xl p-3 border border-borderSubtle">
+            <div id="summary-percent" class="text-2xl font-semibold text-accent">80%</div>
+            <div class="text-xs text-inkMuted mt-0.5">Pontosság</div>
+          </div>
+        </div>
+
+        <div class="space-y-2.5 pt-2">
+          <button id="btn-summary-mistakes" type="button" class="hidden tap-btn w-full bg-dangerBg border border-dangerBorder text-danger font-semibold rounded-xl py-3 px-4">
+            Elrontottak gyakorlása (<span id="summary-mistake-count">0</span>)
+          </button>
+          <button id="btn-summary-new" type="button" class="tap-btn w-full bg-accent hover:bg-accentHover text-white font-semibold rounded-xl py-3 px-4">
+            Új kör indítása
+          </button>
+          <button id="btn-summary-home" type="button" class="tap-btn w-full bg-surface border border-borderSubtle text-ink font-medium rounded-xl py-3 px-4">
+            Vissza a főoldalra
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. NÉZET: TANULÓKÁRTYÁK (Flashcard) -->
+    <section id="view-flashcards" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-semibold text-ink">Tanulókártyák</h2>
+        <span id="fc-counter" class="text-xs font-medium text-inkMuted bg-surface border border-borderSubtle px-2.5 py-1 rounded-full">1 / 75</span>
+      </div>
+
+      <!-- Szint szűrő -->
+      <div class="flex gap-1.5 overflow-x-auto pb-1" id="fc-filters">
+        <button type="button" data-fc-level="vegyes" class="fc-filter-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-accent text-white shrink-0">Összes</button>
+        <button type="button" data-fc-level="konnyu" class="fc-filter-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-surface border border-borderSubtle text-inkMuted shrink-0">Könnyű</button>
+        <button type="button" data-fc-level="kozepes" class="fc-filter-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-surface border border-borderSubtle text-inkMuted shrink-0">Közepes</button>
+        <button type="button" data-fc-level="nehez" class="fc-filter-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-surface border border-borderSubtle text-inkMuted shrink-0">Nehéz</button>
+      </div>
+
+      <!-- Megfordítható kártya -->
+      <div class="flashcard-perspective cursor-pointer select-none" id="flashcard-trigger">
+        <div class="flashcard-inner" id="flashcard-inner">
+          <!-- Előlap -->
+          <div class="flashcard-face bg-surface border border-borderSubtle rounded-3xl p-6 text-center shadow-sm">
+            <span id="fc-front-meta" class="text-xs font-medium px-2.5 py-1 rounded-full bg-base text-inkMuted border border-borderSubtle mb-5">
+              szólás · könnyű
+            </span>
+            <h3 id="fc-front-text" class="text-2xl font-semibold text-ink leading-snug">
+              —
+            </h3>
+            <p class="text-xs text-inkMuted mt-6">Koppints a kártyára a jelentésért</p>
+          </div>
+          <!-- Hátlap -->
+          <div class="flashcard-face flashcard-back bg-accentSoft border border-accent/30 rounded-3xl p-6 text-center shadow-sm">
+            <div class="text-xs font-semibold uppercase tracking-wider text-accent mb-2">Jelentése</div>
+            <p id="fc-back-meaning" class="text-lg font-semibold text-ink leading-snug mb-4">
+              —
+            </p>
+            <div class="w-full bg-white/80 rounded-xl p-3 border border-accent/15">
+              <div class="text-[11px] font-semibold text-inkMuted uppercase mb-1">Példamondat</div>
+              <p id="fc-back-example" class="text-sm text-ink italic leading-relaxed">
+                —
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lapozás és állapot gombok -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="fc-btn-prev" type="button" class="tap-btn bg-surface border border-borderSubtle text-ink font-medium rounded-xl py-3 px-4">
+          ← Előző
+        </button>
+        <button id="fc-btn-next" type="button" class="tap-btn bg-surface border border-borderSubtle text-ink font-medium rounded-xl py-3 px-4">
+          Következő →
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button id="fc-btn-practice" type="button" class="tap-btn bg-warnSoft border border-borderSubtle text-warnText font-medium rounded-xl py-3 px-3 text-sm">
+          Még gyakorlom
+        </button>
+        <button id="fc-btn-known" type="button" class="tap-btn bg-successBg border border-successBorder text-success font-medium rounded-xl py-3 px-3 text-sm">
+          Tudom már ✓
+        </button>
+      </div>
+    </section>
+
+    <!-- 5. NÉZET: HALADÁS ÉS JELVÉNYEK -->
+    <section id="view-progress" class="hidden space-y-5">
+      <div class="bg-surface border border-borderSubtle rounded-2xl p-5 space-y-4">
+        <h2 class="text-lg font-semibold text-ink">Haladásod</h2>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-base rounded-xl p-3.5 border border-borderSubtle">
+            <div id="prog-answered" class="text-2xl font-semibold text-ink">0</div>
+            <div class="text-xs text-inkMuted mt-0.5">Összes válasz</div>
+          </div>
+          <div class="bg-base rounded-xl p-3.5 border border-borderSubtle">
+            <div id="prog-correct" class="text-2xl font-semibold text-accent">0</div>
+            <div class="text-xs text-inkMuted mt-0.5">Helyes válasz</div>
+          </div>
+          <div class="bg-base rounded-xl p-3.5 border border-borderSubtle">
+            <div id="prog-accuracy" class="text-2xl font-semibold text-ink">0%</div>
+            <div class="text-xs text-inkMuted mt-0.5">Pontosság</div>
+          </div>
+          <div class="bg-base rounded-xl p-3.5 border border-borderSubtle">
+            <div id="prog-mistakes" class="text-2xl font-semibold text-danger">0</div>
+            <div class="text-xs text-inkMuted mt-0.5">Hibalista mérete</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Jelvények -->
+      <div class="space-y-3">
+        <h3 class="text-sm font-semibold text-ink px-1">Jelvények</h3>
+        <div id="badges-grid" class="grid grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- Adatok törlése (dupla kattintás helyett egyszerű inline megerősítés) -->
+      <div class="pt-4 text-center">
+        <button id="btn-reset-confirm" type="button" class="text-xs text-inkMuted underline py-2 px-3">
+          Haladás nullázása
+        </button>
+        <div id="reset-confirm-box" class="hidden mt-2 bg-surface border border-borderSubtle rounded-xl p-3 flex items-center justify-between gap-2">
+          <span class="text-xs text-ink">Biztosan törlöd?</span>
+          <div class="flex gap-2">
+            <button id="btn-reset-cancel" type="button" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-base text-ink">Mégse</button>
+            <button id="btn-reset-do" type="button" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-danger text-white">Törlés</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Alsó mobil navigációs sáv -->
+  <nav class="fixed bottom-0 inset-x-0 bg-surface/95 backdrop-blur-sm border-t border-borderSubtle z-40">
+    <div class="max-w-lg mx-auto grid grid-cols-3 h-16">
+      <button type="button" data-nav="home" class="nav-btn flex flex-col items-center justify-center gap-1 text-accent font-medium text-xs">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path>
+        </svg>
+        <span>Gyakorlás</span>
+      </button>
+      <button type="button" data-nav="flashcards" class="nav-btn flex flex-col items-center justify-center gap-1 text-inkMuted font-medium text-xs">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect width="18" height="14" x="3" y="5" rx="2"></rect>
+          <path d="M3 10h18"></path>
+        </svg>
+        <span>Kártyák</span>
+      </button>
+      <button type="button" data-nav="progress" class="nav-btn flex flex-col items-center justify-center gap-1 text-inkMuted font-medium text-xs">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+          <path d="M4 22h16"></path>
+          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+        </svg>
+        <span>Jelvények</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // 1. ADATBÁZIS: 75 magyar szólás és közmondás (25 könnyű, 25 közepes, 25 nehéz)
+    // =========================================================================
+    const ITEMS = [
+      // --- KÖNNYŰ (25 db) ---
+      { id: 1, text: "Aki másnak vermet ás, maga esik bele.", meaning: "Aki másnak rosszat akar, az végül maga jár pórul.", example: "Ákos becsapta a társát, de lebukott – aki másnak vermet ás, maga esik bele.", type: "közmondás", level: "konnyu", cloze: "Aki másnak ____ ás, maga esik bele.", missingWord: "vermet" },
+      { id: 2, text: "Addig üsd a vasat, amíg meleg!", meaning: "Használd ki a kedvező alkalmat, ne halogasd a cselekvést!", example: "Most jó az állásajánlat, addig üsd a vasat, amíg meleg.", type: "közmondás", level: "konnyu", cloze: "Addig üsd a ____, amíg meleg!", missingWord: "vasat" },
+      { id: 3, text: "Ajándék lónak ne nézd a fogát!", meaning: "Amit ingyen kapsz, azon ne keress hibát, fogadd el hálásan!", example: "Lehet, hogy használt a bicikli, de ajándék lónak ne nézd a fogát.", type: "közmondás", level: "konnyu", cloze: "Ajándék lónak ne nézd a ____!", missingWord: "fogát" },
+      { id: 4, text: "Átesik a ló túlsó oldalára.", meaning: "Túlzásba visz valamit, elveszíti a mértéket.", example: "Eddig alig tanult, most meg egész éjjel magol – átesett a ló túlsó oldalára.", type: "szólás", level: "konnyu", cloze: "Átesik a ____ túlsó oldalára.", missingWord: "ló" },
+      { id: 5, text: "Bagoly mondja verébnek, hogy nagyfejű.", meaning: "Az kritizál mást, akinek magának is ugyanaz a hibája.", example: "Peti szólt rám, hogy rendetlen vagyok, pedig bagoly mondja verébnek, hogy nagyfejű.", type: "közmondás", level: "konnyu", cloze: "Bagoly mondja ____, hogy nagyfejű.", missingWord: "verébnek" },
+      { id: 6, text: "Borsot tör az orra alá.", meaning: "Bosszúságot okoz valakinek, keresztbe tesz neki.", example: "A testvérem állandóan borsot tör az orrom alá a csínytevéseivel.", type: "szólás", level: "konnyu", cloze: "____ tör az orra alá.", missingWord: "Borsot" },
+      { id: 7, text: "Egyik fülén be, a másikon ki.", meaning: "Egyáltalán nem figyel arra, amit mondanak neki.", example: "Hiába szóltam neki, az egyik fülén be, a másikon ki.", type: "szólás", level: "konnyu", cloze: "Egyik ____ be, a másikon ki.", missingWord: "fülén" },
+      { id: 8, text: "Eső után köpönyeg.", meaning: "Késői, már felesleges intézkedés vagy megbánás.", example: "Most már hiába tanulsz a tegnapi dolgozatra, az eső után köpönyeg.", type: "szólás", level: "konnyu", cloze: "Eső után ____.", missingWord: "köpönyeg" },
+      { id: 9, text: "Fűbe harap.", meaning: "Meghal, vagy átvitt értelemben vereséget szenved.", example: "A focicsapatunk a döntőben sajnos fűbe harapott.", type: "szólás", level: "konnyu", cloze: "____ harap.", missingWord: "Fűbe" },
+      { id: 10, text: "Három a magyar igazság.", meaning: "Harmadik próbálkozásra sikerülni fog valami.", example: "Kétszer már majdnem sikerült a trükk, de három a magyar igazság!", type: "szólás", level: "konnyu", cloze: "Három a magyar ____.", missingWord: "igazság" },
+      { id: 11, text: "Két legyet üt egy csapásra.", meaning: "Egyetlen cselekedettel két célt is elér egyszerre.", example: "Ha bringával megyek a boltba, két legyet ütök egy csapásra: bevásárolok és sportolok is.", type: "szólás", level: "konnyu", cloze: "Két ____ üt egy csapásra.", missingWord: "legyet" },
+      { id: 12, text: "Ki korán kel, aranyat lel.", meaning: "Aki időben kezdi a napot és szorgalmas, az sikeres lesz.", example: "Reggel hétkor már kész volt a lecke – ki korán kel, aranyat lel.", type: "közmondás", level: "konnyu", cloze: "Ki korán kel, ____ lel.", missingWord: "aranyat" },
+      { id: 13, text: "Könnyű szívvel.", meaning: "Vidáman, gondtalanul, bűntudat nélkül.", example: "A sikeres vizsga után könnyű szívvel indultam el nyaralni.", type: "szólás", level: "konnyu", cloze: "Könnyű ____.", missingWord: "szívvel" },
+      { id: 14, text: "Kővé válik.", meaning: "Annyira megijed vagy meglepődik, hogy megmozdulni sem bír.", example: "Amikor meghallottam a nagy csattanást, szinte kővé váltam.", type: "szólás", level: "konnyu", cloze: "____ válik.", missingWord: "Kővé" },
+      { id: 15, text: "Lassú víz partot mos.", meaning: "Kitartó, nyugodt munkával nagy eredményt lehet elérni.", example: "Minden nap csak tíz percet gyakorol, de lassú víz partot mos.", type: "közmondás", level: "konnyu", cloze: "Lassú ____ partot mos.", missingWord: "víz" },
+      { id: 16, text: "Minden csoda három napig tart.", meaning: "A nagy újdonságok vagy botrányok iránti érdeklődés hamar elmúlik.", example: "Most mindenki erről beszél, de hidd el, minden csoda három napig tart.", type: "közmondás", level: "konnyu", cloze: "Minden csoda ____ napig tart.", missingWord: "három" },
+      { id: 17, text: "Nem esik messze az alma a fájától.", meaning: "A gyerek nagyon hasonlít a szüleire.", example: "Ugyanolyan ügyesen rajzol, mint az édesanyja – nem esik messze az alma a fájától.", type: "közmondás", level: "konnyu", cloze: "Nem esik messze az ____ a fájától.", missingWord: "alma" },
+      { id: 18, text: "Nincsen rózsa tövis nélkül.", meaning: "Minden jónak van valamilyen kellemetlen oldala is.", example: "Szuper az új tábor, csak korán kell kelni – nincsen rózsa tövis nélkül.", type: "közmondás", level: "konnyu", cloze: "Nincsen rózsa ____ nélkül.", missingWord: "tövis" },
+      { id: 19, text: "Nyitott könyv.", meaning: "Könnyen kiismerhető, őszinte ember, akinek nincs titka.", example: "Dóri arca egy nyitott könyv, rögtön látom rajta, ha örül.", type: "szólás", level: "konnyu", cloze: "Nyitott ____.", missingWord: "könyv" },
+      { id: 20, text: "Rossz fát tesz a tűzre.", meaning: "Valami rosszat, csínytevést vagy szabálytalanságot követ el.", example: "A kisfiú gyanúsan csendes, biztosan rossz fát tett a tűzre.", type: "szólás", level: "konnyu", cloze: "Rossz ____ tesz a tűzre.", missingWord: "fát" },
+      { id: 21, text: "Szemfüles.", meaning: "Nagyon figyelmes, mindent gyorsan észrevesz.", example: "Egy szemfüles olvasó rögtön kiszúrta a helyesírási hibát.", type: "szólás", level: "konnyu", cloze: "Nagyon ____, minden apróságot észrevesz.", missingWord: "szemfüles" },
+      { id: 22, text: "Szemét is kinyomná.", meaning: "Rendkívül irigy vagy rosszindulatú vele.", example: "Annyira féltékeny a sikereire, hogy a szemét is kinyomná.", type: "szólás", level: "konnyu", cloze: "A ____ is kinyomná.", missingWord: "szemét" },
+      { id: 23, text: "Tűzbe tenné érte a kezét.", meaning: "Teljes mértékben megbízik benne, kiáll mellette.", example: "Ő a legjobb barátom, tűzbe tenném érte a kezemet.", type: "szólás", level: "konnyu", cloze: "Tűzbe tenné érte a ____.", missingWord: "kezét" },
+      { id: 24, text: "Üres hordó jobban kong.", meaning: "Aki keveset tud, az gyakran hangoskodik és dicsekszik.", example: "Csak mondja a magáét, pedig nem is ért hozzá – üres hordó jobban kong.", type: "közmondás", level: "konnyu", cloze: "Üres ____ jobban kong.", missingWord: "hordó" },
+      { id: 25, text: "Zsákbamacskát vesz.", meaning: "Úgy vásárol vagy vállal el valamit, hogy előre nem ismeri.", example: "Próbáld ki a cipőt, mielőtt megveszed, ne vegyél zsákbamacskát!", type: "szólás", level: "konnyu", cloze: "____ vesz.", missingWord: "Zsákbamacskát" },
+
+      // --- KÖZEPES (25 db) ---
+      { id: 26, text: "Aki a kicsit nem becsüli, a nagyot nem érdemli.", meaning: "Az apró dolgokat és kisebb sikereket is meg kell becsülni.", example: "Örülj a kettesből lett hármasnak is – aki a kicsit nem becsüli, a nagyot nem érdemli.", type: "közmondás", level: "kozepes", cloze: "Aki a ____ nem becsüli, a nagyot nem érdemli.", missingWord: "kicsit" },
+      { id: 27, text: "Állja a sarat.", meaning: "Helytáll a nehéz helyzetben, nem hátrál meg.", example: "A nehéz matekpéldáknál is jól állta a sarat.", type: "szólás", level: "kozepes", cloze: "Állja a ____.", missingWord: "sarat" },
+      { id: 28, text: "Árnyéka önmagának.", meaning: "Nagyon legyengült vagy megváltozott korábbi önmagához képest.", example: "A hosszú betegség után csak árnyéka volt önmagának.", type: "szólás", level: "kozepes", cloze: "____ önmagának.", missingWord: "Árnyéka" },
+      { id: 29, text: "Bábeli zűrzavar.", meaning: "Teljes felfordulás, ahol senki sem érti meg a másikat.", example: "A szünetben olyan bábeli zűrzavar volt a folyosón, hogy alig hallottuk egymást.", type: "szólás", level: "kozepes", cloze: "____ zűrzavar.", missingWord: "Bábeli" },
+      { id: 30, text: "Becsületbeli ügy.", meaning: "Olyan feladat, amelyet erkölcsi kötelességből muszáj jól teljesíteni.", example: "Becsületbeli ügy volt számára, hogy megtalálja az elveszett kulcsot.", type: "szólás", level: "kozepes", cloze: "____ ügy.", missingWord: "Becsületbeli" },
+      { id: 31, text: "Cseberből vederbe esik.", meaning: "Egyik bajból vagy kellemetlenségből egy másikba, esetleg nagyobba kerül.", example: "Elköltöztek a zaj elől, de egy építkezés mellé – cseberből vederbe estek.", type: "szólás", level: "kozepes", cloze: "Cseberből ____ esik.", missingWord: "vederbe" },
+      { id: 32, text: "Dobálódzik a szavakkal.", meaning: "Meggondolatlanul, felelőtlenül mond dolgokat vagy ígéreteket.", example: "Ne dobálózz a szavakkal, ha nem tudod betartani, amit ígérsz!", type: "szólás", level: "kozepes", cloze: "Dobálódzik a ____.", missingWord: "szavakkal" },
+      { id: 33, text: "Egy húron pendülnek.", meaning: "Nagyon jól megértik egymást, hasonlóan gondolkodnak.", example: "Az új osztálytársammal az első perctől egy húron pendülünk.", type: "szólás", level: "kozepes", cloze: "Egy ____ pendülnek.", missingWord: "húron" },
+      { id: 34, text: "Farkast kiált.", meaning: "Ok nélkül, tréfából kelt pánikot vagy kér segítséget.", example: "Ha állandóan farkast kiáltasz, végül senki nem fog hinni neked.", type: "szólás", level: "kozepes", cloze: "____ kiált.", missingWord: "Farkast" },
+      { id: 35, text: "Fekete bárány.", meaning: "Valaki, aki kilóg a közösségből, mert más vagy szabálytalan.", example: "Mindenki szerette a sportot, csak ő volt a fekete bárány, mert rajzolni akart.", type: "szólás", level: "kozepes", cloze: "Fekete ____.", missingWord: "bárány" },
+      { id: 36, text: "Félvállról vesz valamit.", meaning: "Nem veszi elég komolyan, hanyagul kezeli.", example: "Ne vedd félvállról a felvételi előkészítőt!", type: "szólás", level: "kozepes", cloze: "____ vesz valamit.", missingWord: "Félvállról" },
+      { id: 37, text: "Hétpecsétes titok.", meaning: "Rendkívül szigorúan őrzött, rejtett dolog.", example: "A meglepetésbuli hétpecsétes titok volt előtte.", type: "szólás", level: "kozepes", cloze: "____ titok.", missingWord: "Hétpecsétes" },
+      { id: 38, text: "Homokba dugja a fejét.", meaning: "Nem akar tudomást venni a problémáról, elmenekül előle.", example: "Attól nem oldódik meg a gond, ha homokba dugod a fejed.", type: "szólás", level: "kozepes", cloze: "____ dugja a fejét.", missingWord: "Homokba" },
+      { id: 39, text: "Jó borhoz nem kell cégér.", meaning: "Ami igazán jó, annak nincs szüksége túlzott reklámra.", example: "A cukrászda mindig tele van, pedig nem hirdetik – jó borhoz nem kell cégér.", type: "közmondás", level: "kozepes", cloze: "Jó borhoz nem kell ____.", missingWord: "cégér" },
+      { id: 40, text: "Kígyót-békát kiált rá.", meaning: "Nagyon szidja, mocskolódó szavakkal illeti.", example: "A vereség után a szurkolók kígyót-békát kiáltottak a bíróra.", type: "szólás", level: "kozepes", cloze: "Kígyót-____ kiált rá.", missingWord: "békát" },
+      { id: 41, text: "Kötélidegei vannak.", meaning: "Rendkívül nyugodt, nehéz helyzetben sem veszíti el a fejét.", example: "A tizenegyesrúgásnál is megőrizte a nyugalmát, kötélidegei vannak.", type: "szólás", level: "kozepes", cloze: "____ vannak.", missingWord: "Kötélidegei" },
+      { id: 42, text: "Lóvá tesz valakit.", meaning: "Becsapja, rászedi, bolonddá teszi.", example: "Az ügyes bűvész pillanatok alatt lóvá tette a közönséget.", type: "szólás", level: "kozepes", cloze: "____ tesz valakit.", missingWord: "Lóvá" },
+      { id: 43, text: "Madarat tolláról, embert barátjáról.", meaning: "Egy ember jelleméről sokat elárul, kikkel barátkozik.", example: "Kedves társasága van – igaz a mondás: madarat tolláról, embert barátjáról.", type: "közmondás", level: "kozepes", cloze: "Madarat tolláról, embert ____.", missingWord: "barátjáról" },
+      { id: 44, text: "Nagy fába vágja a fejszéjét.", meaning: "Olyan nehéz feladatba kezd, amely meghaladhatja az erejét.", example: "Egyedül akarja megírni az egész iskolaújságot – nagy fába vágta a fejszéjét.", type: "szólás", level: "kozepes", cloze: "Nagy fába vágja a ____.", missingWord: "fejszéjét" },
+      { id: 45, text: "Nem mind arany, ami fénylik.", meaning: "A külső látszat megtévesztő lehet; ami szép, nem biztos, hogy értékes is.", example: "Olcsó volt, de hamar elszakadt – nem mind arany, ami fénylik.", type: "közmondás", level: "kozepes", cloze: "Nem mind ____, ami fénylik.", missingWord: "arany" },
+      { id: 46, text: "Összeköti a kellemest a hasznossal.", meaning: "A szórakozást vagy élvezetet egy hasznos feladattal párosítja.", example: "Séta közben ismételték át a szavakat: összekötötték a kellemest a hasznossal.", type: "szólás", level: "kozepes", cloze: "Összeköti a kellemest a ____.", missingWord: "hasznossal" },
+      { id: 47, text: "Pálcát tör felette.", meaning: "Elítéli, bűnösnek nyilvánítja valamiért.", example: "Ne törj pálcát felette, amíg nem hallgattad meg az ő oldalát is!", type: "szólás", level: "kozepes", cloze: "____ tör felette.", missingWord: "Pálcát" },
+      { id: 48, text: "Szálka a szemében.", meaning: "Nagyon zavarja, idegesíti valaki vagy valami.", example: "A szomszéd hangos zenéje igazi szálka a szemében.", type: "szólás", level: "kozepes", cloze: "____ a szemében.", missingWord: "Szálka" },
+      { id: 49, text: "Szélmalomharcot vív.", meaning: "Teljesen eredménytelen, reménytelen küzdelmet folytat.", example: "Úgy érzi, szélmalomharcot vív, amikor a rengeteg szemetet próbálja összeszedni.", type: "szólás", level: "kozepes", cloze: "____ vív.", missingWord: "Szélmalomharcot" },
+      { id: 50, text: "Vizet prédikál és bort iszik.", meaning: "Másoktól megkövetel valamit, amit ő maga sem tart be.", example: "Szól másokra a telefonozásért, közben ő is egész nap azt nézi – vizet prédikál és bort iszik.", type: "közmondás", level: "kozepes", cloze: "Vizet prédikál és ____ iszik.", missingWord: "bort" },
+
+      // --- NEHÉZ (25 db) ---
+      { id: 51, text: "Ádámról és Éváról kezdi.", meaning: "Túlságosan messziről, sok felesleges részlettel indít egy történetet.", example: "Mondd röviden, mi történt, ne Ádámról és Éváról kezdd!", type: "szólás", level: "nehez", cloze: "____ és Éváról kezdi.", missingWord: "Ádámról" },
+      { id: 52, text: "Árnyékra vetődik.", meaning: "Látszatnak dől be, hiába kerget valami valótlan dolgot.", example: "A nyomozók árnyékra vetődtek, amikor a hamis nyomot kezdték követni.", type: "szólás", level: "nehez", cloze: "____ vetődik.", missingWord: "Árnyékra" },
+      { id: 53, text: "Átveri a palánkon.", meaning: "Alaposan becsapja, rászedi valami ravaszsággal.", example: "A kereskedő sajnos átverte a palánkon a gyanútlan vevőt.", type: "szólás", level: "nehez", cloze: "Átveri a ____.", missingWord: "palánkon" },
+      { id: 54, text: "Bíborban született.", meaning: "Gazdag, előkelő, kiváltságos családba született.", example: "Nem bíborban született, saját erejéből küzdötte fel magát.", type: "szólás", level: "nehez", cloze: "____ született.", missingWord: "Bíborban" },
+      { id: 55, text: "Cápák között.", meaning: "Kíméletlen, ravasz, könyörtelen emberek társaságában.", example: "Az új versenyző igazi cápák közé csöppent a döntőben.", type: "szólás", level: "nehez", cloze: "____ között.", missingWord: "Cápák" },
+      { id: 56, text: "Damoklész kardja.", meaning: "Állandó, bármikor lesújtani képes fenyegetés vagy veszély.", example: "A pótvizsga Damoklész kardjaként lebegett a feje felett.", type: "szólás", level: "nehez", cloze: "____ kardja.", missingWord: "Damoklész" },
+      { id: 57, text: "Ég a lába alatt a talaj.", meaning: "Veszélyben van, menekülnie kell, sürgős távozni.", example: "Miután lebukott, égett a lába alatt a talaj.", type: "szólás", level: "nehez", cloze: "Ég a lába alatt a ____.", missingWord: "talaj" },
+      { id: 58, text: "Eszébe jut a farkas, ha a nevét említik.", meaning: "Éppen akkor érkezik meg valaki, amikor róla beszélnek.", example: "Pont rólad szóltunk, és máris itt vagy – emlegettük a szamarat.", type: "közmondás", level: "nehez", cloze: "Eszébe jut a ____, ha a nevét említik.", missingWord: "farkas" },
+      { id: 59, text: "Fából vaskarika.", meaning: "Teljes képtelenség, önmagának ellentmondó, lehetetlen dolog.", example: "Olcsó és mégis luxusautót venni? Az fából vaskarika.", type: "szólás", level: "nehez", cloze: "Fából ____.", missingWord: "vaskarika" },
+      { id: 60, text: "Gordiuszi csomót vág át.", meaning: "Egy nagyon bonyolult problémát merész, gyors lépéssel old meg.", example: "A csapatkapitány átvágta a gordiuszi csomót, és új taktikát javasolt.", type: "szólás", level: "nehez", cloze: "____ csomót vág át.", missingWord: "Gordiuszi" },
+      { id: 61, text: "Káin bélyegét viseli.", meaning: "Súlyos, lemoshatatlan bűn vagy szégyen terheli.", example: "Az árulás miatt sokáig Káin bélyegét viselte a városban.", type: "szólás", level: "nehez", cloze: "____ bélyegét viseli.", missingWord: "Káin" },
+      { id: 62, text: "Kétszer ad, aki gyorsan ad.", meaning: "A gyors segítség sokkal többet ér, mint a késlekedő.", example: "Azonnal elküldte a jegyzeteket – igaz, hogy kétszer ad, aki gyorsan ad.", type: "közmondás", level: "nehez", cloze: "Kétszer ad, aki ____ ad.", missingWord: "gyorsan" },
+      { id: 63, text: "Kutyából nem lesz szalonna.", meaning: "Egy ember alapvető rossz természete nehezen vagy egyáltalán nem változik meg.", example: "Megígérte, hogy nem csal többet, de kutyából nem lesz szalonna.", type: "közmondás", level: "nehez", cloze: "Kutyából nem lesz ____.", missingWord: "szalonna" },
+      { id: 64, text: "Lánchídig is elmegy.", meaning: "Semmitől nem riad vissza, mindenre képes egy cél érdekében.", example: "Annyira elszánt volt, hogy akár a végletekig, a Lánchídig is elment volna.", type: "szólás", level: "nehez", cloze: "____ is elmegy.", missingWord: "Lánchídig" },
+      { id: 65, text: "Márványpalotából sárba esik.", meaning: "Nagyon magas rangból, gazdagságból mély szegénységbe jut.", example: "A rossz döntések után szinte márványpalotából esett sárba.", type: "szólás", level: "nehez", cloze: "Márványpalotából ____ esik.", missingWord: "sárba" },
+      { id: 66, text: "Nagyon vékony jégen jár.", meaning: "Veszélyes, kockázatos helyzetbe került, könnyen bajba juthat.", example: "Ezekkel a feleselésekkel vékony jégen jársz az igazgatónál.", type: "szólás", level: "nehez", cloze: "Nagyon vékony ____ jár.", missingWord: "jégen" },
+      { id: 67, text: "Ördögöt fest a falra.", meaning: "Feleslegesen jósol bajt vagy rémisztget másokat.", example: "Ne fesd az ördögöt a falra, biztosan sikerülni fog a dolgozat!", type: "szólás", level: "nehez", cloze: "____ fest a falra.", missingWord: "Ördögöt" },
+      { id: 68, text: "Pandora szelencéjét nyitja ki.", meaning: "Olyan folyamatot indít el, amelyből váratlanul rengeteg baj szabadul ki.", example: "A pletyka elindításával kinyitotta Pandora szelencéjét.", type: "szólás", level: "nehez", cloze: "____ szelencéjét nyitja ki.", missingWord: "Pandora" },
+      { id: 69, text: "Pürrhoszi győzelem.", meaning: "Olyan győzelem, amely akkora áldozattal járt, hogy szinte vereséggel ér fel.", example: "Megnyerték a meccset, de három játékos megsérült – pürrhoszi győzelem volt.", type: "szólás", level: "nehez", cloze: "____ győzelem.", missingWord: "Pürrhoszi" },
+      { id: 70, text: "Rubicont átlép.", meaning: "Olyan döntő, visszafordíthatatlan lépést tesz, ahonnan nincs visszaút.", example: "A felmondásával átlépte a Rubicont, már nem térhet vissza.", type: "szólás", level: "nehez", cloze: "____ átlép.", missingWord: "Rubicont" },
+      { id: 71, text: "Szentírásnak vesz.", meaning: "Kétely nélkül, megkérdőjelezhetetlen igazságnak fogad el valamit.", example: "Ne vegyél szentírásnak mindent, amit az interneten olvasol!", type: "szólás", level: "nehez", cloze: "____ vesz.", missingWord: "Szentírásnak" },
+      { id: 72, text: "Sziszifuszi munka.", meaning: "Végeláthatatlan, rendkívül fárasztó és látszólag értelmetlen feladat.", example: "A lehulló levelek folyamatos seprése sziszifuszi munka.", type: "szólás", level: "nehez", cloze: "____ munka.", missingWord: "Sziszifuszi" },
+      { id: 73, text: "Tűzzel-vassal.", meaning: "Kíméletlenül, minden eszközt bevetve küzd valami ellen.", example: "Tűzzel-vassal küzdött a szabálytalanságok ellen.", type: "szólás", level: "nehez", cloze: "Tűzzel-____.", missingWord: "vassal" },
+      { id: 74, text: "Üröm az örömben.", meaning: "Kellemetlen részlet, amely elrontja a jó élményt vagy sikert.", example: "Jó volt a kirándulás, de az eső üröm volt az örömben.", type: "szólás", level: "nehez", cloze: "____ az örömben.", missingWord: "Üröm" },
+      { id: 75, text: "Vae victis! (Jaj a legyőzötteknek!)", meaning: "A vesztes sorsa kiszolgáltatott, nem számíthat könyörületre.", example: "A kemény vitában ő maradt alul, és sajnos érvényesült: jaj a legyőzötteknek.", type: "szólás", level: "nehez", cloze: "Jaj a ____!", missingWord: "legyőzötteknek" }
+    ];
+
+    // Jelvények definíciója
+    const BADGES = [
+      { id: "first_round", title: "Első lépés", desc: "Fejezz be 1 kört", icon: "①" },
+      { id: "diligent_25", title: "Szorgalmas gyakorló", desc: "Adj 25 választ", icon: "✦" },
+      { id: "perfect_round", title: "Hiba nélkül", desc: "100%-os kör teljesítése", icon: "★" },
+      { id: "persistent", title: "Kitartó", desc: "Javíts ki 1 elrontott szólást", icon: "↺" },
+      { id: "master_50", title: "Szóláskirály", desc: "50 helyes válasz", icon: "♛" },
+      { id: "hard_done", title: "Nehéz szint mestere", desc: "Teljesíts egy Nehéz kört", icon: "◆" }
+    ];
+
+    // =========================================================================
+    // 2. ÁLLAPOT ÉS LOCALSTORAGE KEZELÉS
+    // =========================================================================
+    const STORAGE_KEY = "szolasgyakorlo_state_v1";
+    const defaultState = {
+      selectedLevel: "vegyes",
+      totalAnswered: 0,
+      totalCorrect: 0,
+      roundsCompleted: 0,
+      mistakeIds: [],
+      knownIds: [],
+      unlockedBadges: []
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...defaultState };
+        return { ...defaultState, ...JSON.parse(raw) };
+      } catch (e) {
+        return { ...defaultState };
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // csendes hiba, pl. privát mód
+      }
+    }
+
+    // Aktuális kvíz futási állapota
+    let quiz = {
+      mode: "normal", // 'normal' | 'mistakes'
+      level: "vegyes",
+      questions: [],
+      currentIndex: 0,
+      roundCorrect: 0,
+      roundTotal: 0,
+      answeredCurrent: false,
+      matchingState: {
+        selectedItemId: null,
+        matchedIds: [],
+        hadError: false,
+        pairItems: []
+      }
+    };
+
+    // Tanulókártya állapota
+    let fcState = {
+      filter: "vegyes",
+      list: [...ITEMS],
+      index: 0,
+      flipped: false
+    };
+
+    // Toast időzítő
+    let toastTimeout = null;
+    function showToast(title, msg, icon = "★") {
+      const container = document.getElementById("toast-container");
+      document.getElementById("toast-title").textContent = title;
+      document.getElementById("toast-msg").textContent = msg;
+      document.getElementById("toast-icon").textContent = icon;
+      container.classList.remove("toast-hidden");
+      container.classList.add("toast-visible");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        container.classList.remove("toast-visible");
+        container.classList.add("toast-hidden");
+      }, 3200);
+    }
+
+    function unlockBadge(badgeId) {
+      if (state.unlockedBadges.includes(badgeId)) return;
+      state.unlockedBadges.push(badgeId);
+      saveState();
+      const b = BADGES.find(x => x.id === badgeId);
+      if (b) {
+        showToast("Új jelvény megszerezve!", b.title + " – " + b.desc, b.icon);
+      }
+    }
+
+    // Segédfüggvények
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function levelLabel(lvl) {
+      if (lvl === "konnyu") return "Könnyű";
+      if (lvl === "kozepes") return "Közepes";
+      if (lvl === "nehez") return "Nehéz";
+      return "Vegyes";
+    }
+
+    function getItemsByLevel(lvl) {
+      if (lvl === "vegyes") return [...ITEMS];
+      return ITEMS.filter(i => i.level === lvl);
+    }
+
+    // =========================================================================
+    // 3. NAVIGÁCIÓ
+    // =========================================================================
+    const views = {
+      home: document.getElementById("view-home"),
+      quiz: document.getElementById("view-quiz"),
+      summary: document.getElementById("view-summary"),
+      flashcards: document.getElementById("view-flashcards"),
+      progress: document.getElementById("view-progress")
+    };
+
+    function switchView(name) {
+      Object.values(views).forEach(v => v.classList.add("hidden"));
+      views[name].classList.remove("hidden");
+
+      // Alsó menü aktív állapot
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        const target = btn.getAttribute("data-nav");
+        const isActive = target === name || (name === "quiz" || name === "summary") && target === "home";
+        btn.classList.toggle("text-accent", isActive);
+        btn.classList.toggle("text-inkMuted", !isActive);
+      });
+
+      if (name === "home") renderHome();
+      if (name === "flashcards") renderFlashcard();
+      if (name === "progress") renderProgress();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchView(btn.getAttribute("data-nav")));
+    });
+
+    // =========================================================================
+    // 4. FŐOLDAL RENDERELÉS ÉS ESEMÉNYEK
+    // =========================================================================
+    function renderHome() {
+      document.getElementById("home-stat-answered").textContent = state.totalAnswered;
+      const acc = state.totalAnswered > 0 ? Math.round((state.totalCorrect / state.totalAnswered) * 100) : 0;
+      document.getElementById("home-stat-accuracy").textContent = acc + "%";
+      document.getElementById("home-stat-mistakes").textContent = state.mistakeIds.length;
+
+      // Hibásak gomb frissítése
+      const mistakeBtn = document.getElementById("btn-start-mistakes");
+      const mistakePill = document.getElementById("home-mistake-pill");
+      mistakePill.textContent = state.mistakeIds.length + " db";
+      mistakeBtn.disabled = state.mistakeIds.length === 0;
+
+      // Szint gombok kiemelése
+      document.querySelectorAll(".level-btn").forEach(btn => {
+        const active = btn.getAttribute("data-level") === state.selectedLevel;
+        btn.className = "level-btn tap-btn rounded-xl border px-3 py-3 text-left text-sm font-medium " +
+          (active ? "bg-accentSoft border-accent text-accent" : "bg-base border-borderSubtle text-ink");
+      });
+
+      const count = getItemsByLevel(state.selectedLevel).length;
+      document.getElementById("level-count-label").textContent = count + " tétel";
+    }
+
+    document.querySelectorAll(".level-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.selectedLevel = btn.getAttribute("data-level");
+        saveState();
+        renderHome();
+      });
+    });
+
+    document.getElementById("btn-start-quiz").addEventListener("click", () => startQuiz("normal", state.selectedLevel));
+    document.getElementById("btn-start-mistakes").addEventListener("click", () => startQuiz("mistakes", "vegyes"));
+    document.getElementById("btn-quit-quiz").addEventListener("click", () => switchView("home"));
+
+    // =========================================================================
+    // 5. KVÍZ MOTOR (Vegyes feladattípusok)
+    // =========================================================================
+    function startQuiz(mode, level) {
+      quiz.mode = mode;
+      quiz.level = level;
+      quiz.currentIndex = 0;
+      quiz.roundCorrect = 0;
+      quiz.answeredCurrent = false;
+
+      let pool = [];
+      if (mode === "mistakes") {
+        pool = ITEMS.filter(item => state.mistakeIds.includes(item.id));
+        if (pool.length === 0) {
+          switchView("home");
+          return;
+        }
+      } else {
+        pool = getItemsByLevel(level);
+      }
+
+      const shuffled = shuffle(pool);
+      const maxQuestions = mode === "mistakes" ? Math.min(shuffled.length, 10) : 10;
+      const selected = shuffled.slice(0, maxQuestions);
+
+      // Feladattípusok kiosztása vegyesen
+      // Ha legalább 4 elem van a normál körben, legyen benne egy párosító feladat is
+      const types = ["meaning", "reverse", "cloze"];
+      quiz.questions = selected.map((item, idx) => {
+        if (mode === "normal" && idx === 4 && selected.length >= 4) {
+          // 4 elemből álló párosító
+          const pairItems = shuffle(pool).slice(0, 4);
+          return { kind: "matching", pairItems };
+        }
+        const kind = types[idx % types.length];
+        return { kind, item };
+      });
+
+      quiz.roundTotal = quiz.questions.length;
+      document.getElementById("quiz-mode-label").textContent = mode === "mistakes" ? "Elrontottak gyakorlása" : levelLabel(level) + " · Vegyes";
+      switchView("quiz");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = quiz.questions[quiz.currentIndex];
+      quiz.answeredCurrent = false;
+
+      // Haladás csík
+      document.getElementById("quiz-progress-text").textContent = `${quiz.currentIndex + 1} / ${quiz.roundTotal}`;
+      const pct = ((quiz.currentIndex) / quiz.roundTotal) * 100;
+      document.getElementById("quiz-progress-bar").style.width = `${Math.max(8, pct)}%`;
+
+      // Visszajelzés elrejtése
+      document.getElementById("quiz-feedback").classList.add("hidden");
+
+      const optionsEl = document.getElementById("quiz-options");
+      const matchingEl = document.getElementById("quiz-matching-area");
+      const promptArea = document.getElementById("quiz-prompt-area");
+
+      optionsEl.innerHTML = "";
+
+      if (q.kind === "matching") {
+        optionsEl.classList.add("hidden");
+        matchingEl.classList.remove("hidden");
+        promptArea.classList.remove("hidden");
+        document.getElementById("quiz-type-badge").textContent = "Párosító";
+        document.getElementById("quiz-level-badge").textContent = "4 pár";
+        document.getElementById("quiz-instruction").textContent = "Kösd össze a szólást a jelentésével!";
+        document.getElementById("quiz-question-text").textContent = "Válassz egy párt egymás után";
+        renderMatchingQuestion(q.pairItems);
+        return;
+      }
+
+      // Normál 4-választós kérdések
+      matchingEl.classList.add("hidden");
+      optionsEl.classList.remove("hidden");
+      promptArea.classList.remove("hidden");
+
+      const item = q.item;
+      document.getElementById("quiz-level-badge").textContent = `${item.type} · ${levelLabel(item.level)}`;
+
+      // Zavaro opciók kiválasztása
+      const distractors = shuffle(ITEMS.filter(x => x.id !== item.id)).slice(0, 3);
+      const choices = shuffle([item, ...distractors]);
+
+      if (q.kind === "meaning") {
+        document.getElementById("quiz-type-badge").textContent = "Jelentés";
+        document.getElementById("quiz-instruction").textContent = "Mit jelent ez?";
+        document.getElementById("quiz-question-text").textContent = item.text;
+
+        choices.forEach(choice => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "quiz-opt tap-btn w-full text-left bg-base border border-borderSubtle rounded-xl px-4 py-3.5 text-sm font-medium text-ink hover:border-accent/50";
+          btn.textContent = choice.meaning;
+          btn.addEventListener("click", () => handleAnswer(choice.id === item.id, btn, item, choices.indexOf(choice)));
+          optionsEl.appendChild(btn);
+        });
+      } else if (q.kind === "reverse") {
+        document.getElementById("quiz-type-badge").textContent = "Fordított";
+        document.getElementById("quiz-instruction").textContent = "Melyik szólásra/közmondásra illik a jelentés?";
+        document.getElementById("quiz-question-text").textContent = item.meaning;
+
+        choices.forEach(choice => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "quiz-opt tap-btn w-full text-left bg-base border border-borderSubtle rounded-xl px-4 py-3.5 text-sm font-medium text-ink hover:border-accent/50";
+          btn.textContent = choice.text;
+          btn.addEventListener("click", () => handleAnswer(choice.id === item.id, btn, item, choices.indexOf(choice)));
+          optionsEl.appendChild(btn);
+        });
+      } else if (q.kind === "cloze") {
+        document.getElementById("quiz-type-badge").textContent = "Kiegészítő";
+        document.getElementById("quiz-instruction").textContent = "Melyik szó hiányzik?";
+        document.getElementById("quiz-question-text").textContent = item.cloze;
+
+        choices.forEach(choice => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "quiz-opt tap-btn w-full text-left bg-base border border-borderSubtle rounded-xl px-4 py-3.5 text-sm font-medium text-ink hover:border-accent/50";
+          btn.textContent = choice.missingWord;
+          btn.addEventListener("click", () => handleAnswer(choice.id === item.id, btn, item, choices.indexOf(choice)));
+          optionsEl.appendChild(btn);
+        });
+      }
+    }
+
+    function handleAnswer(isCorrect, clickedBtn, item) {
+      if (quiz.answeredCurrent) return;
+      quiz.answeredCurrent = true;
+
+      // Statisztika frissítése
+      state.totalAnswered++;
+      if (isCorrect) {
+        state.totalCorrect++;
+        quiz.roundCorrect++;
+        clickedBtn.className = "quiz-opt tap-btn w-full text-left bg-successBg border-2 border-success rounded-xl px-4 py-3.5 text-sm font-semibold text-success";
+
+        // Ha a hibalistában volt és kijavította
+        if (state.mistakeIds.includes(item.id)) {
+          state.mistakeIds = state.mistakeIds.filter(id => id !== item.id);
+          unlockBadge("persistent");
+        }
+      } else {
+        clickedBtn.className = "quiz-opt tap-btn w-full text-left bg-dangerBg border-2 border-danger rounded-xl px-4 py-3.5 text-sm font-semibold text-danger";
+        if (!state.mistakeIds.includes(item.id)) {
+          state.mistakeIds.push(item.id);
+        }
+      }
+
+      // Jelvény ellenőrzés válaszok alapján
+      if (state.totalAnswered >= 25) unlockBadge("diligent_25");
+      if (state.totalCorrect >= 50) unlockBadge("master_50");
+      saveState();
+
+      // Visszajelzés sáv
+      const fb = document.getElementById("quiz-feedback");
+      fb.className = "rounded-2xl border p-4 space-y-2 " +
+        (isCorrect ? "bg-successBg border-successBorder" : "bg-dangerBg border-dangerBorder");
+      document.getElementById("feedback-title").textContent = isCorrect ? "✓ Helyes válasz!" : "✕ Ez most nem talált";
+      document.getElementById("feedback-header").className = "flex items-center gap-2 font-semibold text-sm " +
+        (isCorrect ? "text-success" : "text-danger");
+      document.getElementById("feedback-meaning").textContent = item.meaning;
+      document.getElementById("feedback-example").textContent = item.example;
+      fb.classList.remove("hidden");
+
+      // Más gombok letiltása
+      document.querySelectorAll(".quiz-opt").forEach(b => b.disabled = true);
+    }
+
+    // --- Párosító feladat logika ---
+    function renderMatchingQuestion(pairItems) {
+      quiz.matchingState = {
+        selectedItemId: null,
+        matchedIds: [],
+        hadError: false,
+        pairItems
+      };
+
+      const itemsCol = document.getElementById("matching-items-col");
+      const meaningsCol = document.getElementById("matching-meanings-col");
+      itemsCol.innerHTML = "";
+      meaningsCol.innerHTML = "";
+
+      const shuffledItems = shuffle(pairItems);
+      const shuffledMeanings = shuffle(pairItems);
+
+      shuffledItems.forEach(item => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.id = item.id;
+        btn.className = "match-item-btn tap-btn w-full text-left bg-base border border-borderSubtle rounded-xl px-3.5 py-2.5 text-sm font-medium text-ink";
+        btn.textContent = item.text;
+        btn.addEventListener("click", () => onSelectMatchItem(item.id, btn));
+        itemsCol.appendChild(btn);
+      });
+
+      shuffledMeanings.forEach(item => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.id = item.id;
+        btn.className = "match-meaning-btn tap-btn w-full text-left bg-base border border-borderSubtle rounded-xl px-3.5 py-2.5 text-xs font-medium text-ink";
+        btn.textContent = item.meaning;
+        btn.addEventListener("click", () => onSelectMatchMeaning(item.id, btn));
+        meaningsCol.appendChild(btn);
+      });
+    }
+
+    function onSelectMatchItem(id, btn) {
+      if (quiz.matchingState.matchedIds.includes(id)) return;
+      quiz.matchingState.selectedItemId = id;
+      document.querySelectorAll(".match-item-btn").forEach(b => {
+        const bid = Number(b.dataset.id);
+        if (quiz.matchingState.matchedIds.includes(bid)) return;
+        b.className = "match-item-btn tap-btn w-full text-left rounded-xl px-3.5 py-2.5 text-sm font-medium border " +
+          (bid === id ? "bg-accentSoft border-accent text-accent" : "bg-base border-borderSubtle text-ink");
+      });
+    }
+
+    function onSelectMatchMeaning(meaningId, btn) {
+      const selectedId = quiz.matchingState.selectedItemId;
+      if (!selectedId || quiz.matchingState.matchedIds.includes(meaningId)) return;
+
+      if (selectedId === meaningId) {
+        // Jó pár!
+        quiz.matchingState.matchedIds.push(selectedId);
+        quiz.matchingState.selectedItemId = null;
+
+        document.querySelector(`.match-item-btn[data-id="${selectedId}"]`).className =
+          "match-item-btn tap-btn w-full text-left rounded-xl px-3.5 py-2.5 text-sm font-medium bg-successBg border border-successBorder text-success opacity-75";
+        btn.className =
+          "match-meaning-btn tap-btn w-full text-left rounded-xl px-3.5 py-2.5 text-xs font-medium bg-successBg border border-successBorder text-success opacity-75";
+
+        // Ha mind a 4 kész
+        if (quiz.matchingState.matchedIds.length === 4) {
+          state.totalAnswered++;
+          if (!quiz.matchingState.hadError) {
+            state.totalCorrect++;
+            quiz.roundCorrect++;
+          }
+          if (state.totalAnswered >= 25) unlockBadge("diligent_25");
+          if (state.totalCorrect >= 50) unlockBadge("master_50");
+          saveState();
+
+          const fb = document.getElementById("quiz-feedback");
+          fb.className = "rounded-2xl border p-4 space-y-2 " +
+            (!quiz.matchingState.hadError ? "bg-successBg border-successBorder" : "bg-warnSoft border-borderSubtle");
+          document.getElementById("feedback-title").textContent = !quiz.matchingState.hadError
+            ? "✓ Mind a 4 párt hiba nélkül megtaláltad!"
+            : "✓ Minden pár megvan!";
+          document.getElementById("feedback-header").className = "flex items-center gap-2 font-semibold text-sm " +
+            (!quiz.matchingState.hadError ? "text-success" : "text-warnText");
+          document.getElementById("feedback-meaning").textContent = "Remek koncentráció!";
+          document.getElementById("feedback-example").textContent = quiz.matchingState.pairItems[0].text + " — " + quiz.matchingState.pairItems[0].example;
+          fb.classList.remove("hidden");
+        }
+      } else {
+        // Rossz pár
+        quiz.matchingState.hadError = true;
+        if (!state.mistakeIds.includes(selectedId)) {
+          state.mistakeIds.push(selectedId);
+          saveState();
+        }
+        btn.classList.add("bg-dangerBg", "border-dangerBorder", "text-danger");
+        setTimeout(() => {
+          btn.classList.remove("bg-dangerBg", "border-dangerBorder", "text-danger");
+        }, 550);
+      }
+    }
+
+    document.getElementById("btn-next-question").addEventListener("click", () => {
+      if (quiz.currentIndex + 1 < quiz.roundTotal) {
+        quiz.currentIndex++;
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    });
+
+    function finishQuiz() {
+      state.roundsCompleted++;
+      const pct = Math.round((quiz.roundCorrect / quiz.roundTotal) * 100);
+
+      unlockBadge("first_round");
+      if (pct === 100) unlockBadge("perfect_round");
+      if (quiz.level === "nehez" && quiz.mode === "normal") unlockBadge("hard_done");
+      saveState();
+
+      document.getElementById("summary-score").textContent = `${quiz.roundCorrect} / ${quiz.roundTotal}`;
+      document.getElementById("summary-percent").textContent = `${pct}%`;
+
+      const sub = document.getElementById("summary-subtitle");
+      if (pct === 100) sub.textContent = "Tökéletes kör! Fantasztikusan ment.";
+      else if (pct >= 70) sub.textContent = "Nagyon jó eredmény, csak így tovább!";
+      else sub.textContent = "Semmi gond, a gyakorlás teszi a mestert.";
+
+      const sumMistakeBtn = document.getElementById("btn-summary-mistakes");
+      if (state.mistakeIds.length > 0) {
+        sumMistakeBtn.classList.remove("hidden");
+        document.getElementById("summary-mistake-count").textContent = state.mistakeIds.length;
+      } else {
+        sumMistakeBtn.classList.add("hidden");
+      }
+
+      switchView("summary");
+    }
+
+    document.getElementById("btn-summary-mistakes").addEventListener("click", () => startQuiz("mistakes", "vegyes"));
+    document.getElementById("btn-summary-new").addEventListener("click", () => startQuiz("normal", state.selectedLevel));
+    document.getElementById("btn-summary-home").addEventListener("click", () => switchView("home"));
+
+    // =========================================================================
+    // 6. TANULÓKÁRTYÁK (Flashcard)
+    // =========================================================================
+    function renderFlashcard() {
+      const inner = document.getElementById("flashcard-inner");
+      fcState.flipped = false;
+      inner.classList.remove("is-flipped");
+
+      const item = fcState.list[fcState.index];
+      if (!item) return;
+
+      document.getElementById("fc-counter").textContent = `${fcState.index + 1} / ${fcState.list.length}`;
+      document.getElementById("fc-front-meta").textContent = `${item.type} · ${levelLabel(item.level)}`;
+      document.getElementById("fc-front-text").textContent = item.text;
+      document.getElementById("fc-back-meaning").textContent = item.meaning;
+      document.getElementById("fc-back-example").textContent = item.example;
+    }
+
+    document.getElementById("flashcard-trigger").addEventListener("click", () => {
+      fcState.flipped = !fcState.flipped;
+      document.getElementById("flashcard-inner").classList.toggle("is-flipped", fcState.flipped);
+    });
+
+    document.getElementById("fc-btn-prev").addEventListener("click", () => {
+      fcState.index = (fcState.index - 1 + fcState.list.length) % fcState.list.length;
+      renderFlashcard();
+    });
+
+    document.getElementById("fc-btn-next").addEventListener("click", () => {
+      fcState.index = (fcState.index + 1) % fcState.list.length;
+      renderFlashcard();
+    });
+
+    document.getElementById("fc-btn-known").addEventListener("click", () => {
+      const item = fcState.list[fcState.index];
+      if (item && !state.knownIds.includes(item.id)) state.knownIds.push(item.id);
+      if (item && state.mistakeIds.includes(item.id)) {
+        state.mistakeIds = state.mistakeIds.filter(id => id !== item.id);
+      }
+      saveState();
+      fcState.index = (fcState.index + 1) % fcState.list.length;
+      renderFlashcard();
+      showToast("Megjelölve", "Ezt a szólást már tudod!", "✓");
+    });
+
+    document.getElementById("fc-btn-practice").addEventListener("click", () => {
+      const item = fcState.list[fcState.index];
+      if (item && !state.mistakeIds.includes(item.id)) state.mistakeIds.push(item.id);
+      saveState();
+      fcState.index = (fcState.index + 1) % fcState.list.length;
+      renderFlashcard();
+      showToast("Hibalista", "Hozzáadva a gyakorlandókhoz.", "↺");
+    });
+
+    document.querySelectorAll(".fc-filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const lvl = btn.getAttribute("data-fc-level");
+        fcState.filter = lvl;
+        fcState.list = getItemsByLevel(lvl);
+        fcState.index = 0;
+
+        document.querySelectorAll(".fc-filter-btn").forEach(b => {
+          const active = b.getAttribute("data-fc-level") === lvl;
+          b.className = "fc-filter-btn px-3.5 py-2 rounded-xl text-xs font-medium shrink-0 " +
+            (active ? "bg-accent text-white" : "bg-surface border border-borderSubtle text-inkMuted");
+        });
+        renderFlashcard();
+      });
+    });
+
+    // =========================================================================
+    // 7. HALADÁS ÉS JELVÉNYEK
+    // =========================================================================
+    function renderProgress() {
+      document.getElementById("prog-answered").textContent = state.totalAnswered;
+      document.getElementById("prog-correct").textContent = state.totalCorrect;
+      const acc = state.totalAnswered > 0 ? Math.round((state.totalCorrect / state.totalAnswered) * 100) : 0;
+      document.getElementById("prog-accuracy").textContent = acc + "%";
+      document.getElementById("prog-mistakes").textContent = state.mistakeIds.length;
+
+      const grid = document.getElementById("badges-grid");
+      grid.innerHTML = "";
+      BADGES.forEach(b => {
+        const unlocked = state.unlockedBadges.includes(b.id);
+        const card = document.createElement("div");
+        card.className = "rounded-2xl border p-4 text-center space-y-2 " +
+          (unlocked ? "bg-surface border-accent/40" : "bg-base border-borderSubtle opacity-60");
+        card.innerHTML = `
+          <div class="w-10 h-10 mx-auto rounded-xl flex items-center justify-center text-lg font-semibold ${unlocked ? "bg-accentSoft text-accent" : "bg-borderSubtle/60 text-inkMuted"}">
+            ${b.icon}
+          </div>
+          <div class="text-sm font-semibold text-ink leading-tight">${b.title}</div>
+          <div class="text-[11px] text-inkMuted leading-snug">${b.desc}</div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // Haladás nullázása inline megerősítéssel
+    document.getElementById("btn-reset-confirm").addEventListener("click", () => {
+      document.getElementById("reset-confirm-box").classList.remove("hidden");
+    });
+    document.getElementById("btn-reset-cancel").addEventListener("click", () => {
+      document.getElementById("reset-confirm-box").classList.add("hidden");
+    });
+    document.getElementById("btn-reset-do").addEventListener("click", () => {
+      state = { ...defaultState };
+      saveState();
+      document.getElementById("reset-confirm-box").classList.add("hidden");
+      renderProgress();
+      showToast("Nullázva", "A haladásod tiszta lappal indul.", "✓");
+    });
+
+    // Indítás
+    renderHome();
+  </script>
+</body>
+</html>
